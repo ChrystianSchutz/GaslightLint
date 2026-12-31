@@ -1,0 +1,10 @@
+{
+  "name": "gaslight-lint",
+  "version": "0.2.0",
+  "description": "Review the final answer and diff before OpenCode goes idle.",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./gaslight-lint.js"
+  }
+}

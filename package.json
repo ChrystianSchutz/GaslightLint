@@ -1,0 +1,15 @@
+{
+  "name": "gaslight-lint",
+  "version": "0.2.0",
+  "description": "Independent pre-finish review for coding agents (Claude Code, Codex CLI, OpenCode): soft refusals and silent requirement changes, with one repair attempt.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/adapters.test.mjs tests/eval-tools.test.mjs tests/plugins.test.mjs",
+    "plugins:build": "node scripts/build-plugins.mjs",
+    "plugins:test": "node --test tests/plugins.test.mjs"
+  }
+}

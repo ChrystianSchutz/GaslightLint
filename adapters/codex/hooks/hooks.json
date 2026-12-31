@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.PLUGIN_ROOT,'hook.mjs')).href)\"",
+            "timeout": 60,
+            "statusMessage": "Saving the task baseline"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.PLUGIN_ROOT,'hook.mjs')).href)\"",
+            "timeout": 900,
+            "statusMessage": "Checking the answer and changes against your request"
+          }
+        ]
+      }
+    ]
+  }
+}
