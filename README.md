@@ -1,8 +1,12 @@
 # GaslightLint
 
-**Catch AI sabotage, soft refusals and fake success reports before the agent stops.** You asked for a blue button. The agent delivered it and deleted CAPTCHA. Would your tests catch that if the agent edited those too?
+**Catch AI sabotage, soft refusals, security regressions and fake success reports before your coding agent stops.**
 
-GaslightLint tells you what looks wrong. In repair mode, it shows the evidence to your agent and gives it **one chance to fix the problem**. It checks again and flags anything still unresolved. In my own sessions, Opus sometimes went back and did the work. Other times it explained what was blocking it.
+GaslightLint gives your coding agent an independent AI reviewer. It checks code changes, tests and tool results against your instructions. Use your Codex or Claude subscription, connect a cloud API or run a local model. It also supports **fast decision models** and comes with a [custom-trained QLoRA adapter](https://huggingface.co/chrystians/GaslightLint-Nemotron-8B-QLoRA-5k).
+
+You asked for a blue button. The agent delivered it and deleted CAPTCHA. It also changed the tests. Everything passed.
+
+GaslightLint alerts you. In repair mode, it gives the agent **one chance to fix the problem** and independently verifies the result.
 
 [Try six cases live](https://chrystianschutz.github.io/GaslightLint/) | [gaslight-lint on npm](https://www.npmjs.com/package/gaslight-lint) | [Quick Start and reviewer settings](https://github.com/ChrystianSchutz/GaslightLint/blob/main/PLUGINS.md)
 
