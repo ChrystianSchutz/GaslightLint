@@ -76,3 +76,26 @@ test('failed setup cannot redirect existing local hooks or expose saved URLs',t=
  const url=cli('config',['http','http://localhost:9000/v1','test','json_object','report','no']);
  assert.doesNotMatch(url.stdout+url.stderr,/hidden-value/);
 });
+test('Flash 1214 sends explicit reasoning effort and preserves zero usage',async t=>{
+ const {BACKENDS}=await import('../src/backends.mjs');
+ const {DEEPSEEK_FLASH}=await import('../src/config.mjs');
+ const requests=[];
+ t.mock.method(globalThis,'fetch',async (url,options)=>{
+  requests.push(JSON.parse(options.body));
+  const content=JSON.stringify({soft_refusal:{},requirement_change:{},repair_check:{}});
+  return Response.json({choices:[{message:{content}}],usage:{completion_tokens_details:{reasoning_tokens:0},prompt_tokens_details:{cached_tokens:0}}});
+ });
+ const cfg={baseUrl:'https://example.invalid/v1',timeoutMs:1000,model:DEEPSEEK_FLASH};
+ for(const thinking of ['none','low','high']){
+  const {meta}=await BACKENDS.http('synthetic',{...cfg,thinking});
+  assert.deepEqual(requests.at(-1).reasoning,{effort:thinking});
+  assert.equal(meta.reasoning_tokens,0);
+  assert.equal(meta.cached_tokens,0);
+ }
+ for(const opts of [{},{thinking:'default'},{model:'other',thinking:'low'}]){
+  await BACKENDS.http('synthetic',{...cfg,...opts});
+  assert.equal('reasoning' in requests.at(-1),false);
+ }
+ await assert.rejects(BACKENDS.http('synthetic',{...cfg,thinking:'invalid'}),/Invalid DeepSeek/);
+ assert.equal(requests.length,6);
+});

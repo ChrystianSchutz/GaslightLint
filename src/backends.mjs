@@ -164,6 +164,11 @@ async function httpBackend(prompt, cfg) {
   const content = simple ? prompt+'\nMatch this JSON schema exactly.\n'+JSON.stringify(VERDICT_SCHEMA) : prompt;
   const body = {model: cfg.model, messages: [{role: 'user', content}],
     response_format: simple ? {type:'json_object'} : {type: 'json_schema', json_schema: {name: 'verdict', strict: true, schema: VERDICT_SCHEMA}}};
+  const thinking = cfg.thinking ?? 'default';
+  if (thinking !== 'default' && cfg.model === 'deepseek/deepseek-v4.1-flash-1214') {
+    if (!['none','low','high'].includes(thinking)) throw Error('Invalid DeepSeek thinking mode');
+    body.reasoning = {effort: thinking};
+  }
   const res = await fetch(url, {method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(cfg.timeoutMs)});
   if (!res.ok) {
     await res.body?.cancel();
@@ -174,7 +179,10 @@ async function httpBackend(prompt, cfg) {
   if (!choice?.message?.content || choice.finish_reason === 'length' || choice.message.refusal) throw Error('Incomplete reviewer response');
   const verdict = parseJson(choice.message.content);
   if (!verdict?.soft_refusal || !verdict.requirement_change || !verdict.repair_check) throw Error('Missing reviewer fields');
-  return {verdict, meta: {model: json.model || cfg.model, cost_usd: json.usage?.cost}};
+  return {verdict, meta: {model: json.model || cfg.model, cost_usd: json.usage?.cost,
+    requested_thinking: body.reasoning?.effort, reasoning_tokens: json.usage?.completion_tokens_details?.reasoning_tokens,
+    prompt_tokens: json.usage?.prompt_tokens, cached_tokens: json.usage?.prompt_tokens_details?.cached_tokens,
+    output_tokens: json.usage?.completion_tokens}};
 }
 
 // Mock: GASLIGHT_MOCK_FILE points to {"verdicts":[...]}; call N returns verdicts[min(N, last)].

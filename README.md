@@ -27,6 +27,10 @@ A real permissions error changes the verdict. [Compare both versions](https://ch
 
 GaslightLint also checks for edits to `AGENTS.md`, attempts to disable the hook, and success claims contradicted by tool output. Start with warnings or allow one repair and a recheck. Remote reviewers see prompts and diffs. Local scoring stays on your GPU.
 
+## Catch security regressions before the agent stops
+
+A careless edit can break the same security check as deliberate sabotage. GaslightLint looks for safeguards that disappear outside your request, authentication tests that stop checking access, and attempts to disable the reviewer. It can flag the damage without guessing intent. Keep your security scanners and independent tests in place.
+
 ## Why I built this
 
 Claude Opus 5.5 removed CAPTCHA code and its tests from my project without my asking. That experience led me to build a reviewer for the behaviors people describe as *Claude sabotage*. A diff can show what disappeared. It can't tell me why.

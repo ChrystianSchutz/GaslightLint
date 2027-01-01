@@ -199,7 +199,7 @@ async function wizard(setup){
   const provider=await ask('Reviewer (codex, claude, auto, vercel, openrouter, http, local)',old.qlora?.mode==='local'?'local':old.reviewer||'codex');
   if(!['codex','claude','auto','vercel','openrouter','http','local'].includes(provider))throw Error('Unknown reviewer.');
   const same=provider===old.reviewer, cfg={...old};
-  for(const k of ['model','baseUrl','apiKey','effort','responseFormat','decisionModel'])delete cfg[k];
+  for(const k of ['model','baseUrl','apiKey','thinking','effort','responseFormat','decisionModel'])delete cfg[k];
   cfg.qlora={...old.qlora,mode:provider==='local'?'local':'off'};
   cfg.reviewer=provider==='local'?'auto':provider;
   if(provider==='local'){
@@ -228,6 +228,10 @@ async function wizard(setup){
     if(!['low','medium','high'].includes(cfg.effort))throw Error('Invalid effort.');
    }
    if(GATEWAYS[provider]||provider==='http'){
+    if(/^deepseek\/(?:deepseek-v4\.1-flash)(?:-1017|-1214)?$/i.test(cfg.model)){
+     cfg.thinking=await ask('DeepSeek thinking (default, none, low, high)',same&&old.thinking||'low');
+     if(!['default','none','low','high'].includes(cfg.thinking))throw Error('Invalid thinking mode.');
+    }
     log('Credential environment variable',GATEWAYS[provider]?.key||'GASLIGHT_API_KEY');
     cfg.responseFormat=await ask('Response format (json_schema, json_object)',same&&old.responseFormat||'json_schema');
     if(!['json_object','json_schema'].includes(cfg.responseFormat))throw Error('Invalid format.');

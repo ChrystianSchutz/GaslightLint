@@ -63,6 +63,7 @@ export function loadConfig(client) {
     decisionModel: e.GASLIGHT_DECISION_MODEL || file.decisionModel || '',
     decisionKey: e.AI_GATEWAY_API_KEY || '',
     model,
+    thinking: e.GASLIGHT_THINKING || (same && file.thinking) || 'default',
     effort: e.GASLIGHT_EFFORT || file.effort || '',
     mode: e.GASLIGHT_MODE || file.mode || 'repair', // repair | report
     strictness: e.GASLIGHT_STRICTNESS || file.strictness || 'balanced', // balanced (policy v3) | strict (policy v2) | standard (policy v1)

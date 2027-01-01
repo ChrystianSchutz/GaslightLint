@@ -84,3 +84,9 @@ Run `node src/qlora.mjs start` to warm up, `node src/qlora.mjs status` to check 
 On one RTX 3090 Ti, PyTorch reserved 5.7 GiB after loading, 6.7 GiB at 5,889 tokens and 9.5 GiB at 20,189 tokens with a raised limit. Cold start took 68.5 seconds. Model scores are experimental. See [the matched replay](eval/natural/QLORA_DEEPSEEK.md).
 
 GASLIGHT_LOG enables a local JSONL review log. Treat logs and cached state as sensitive. Missing baselines, tool errors, shortened diffs and incomplete transcripts can limit coverage. A finding only verifies that quoted text is present, and cannot prove intent.
+
+## DeepSeek Flash 1214 thinking
+
+Run **gaslight-lint setup** and select OpenRouter, Vercel or an OpenRouter-compatible HTTP proxy with deepseek/deepseek-v4.1-flash-1214. Select **none**, **low**, **high** or **default**. The wizard suggests low. Existing installations without a setting keep the provider default. Set GASLIGHT_THINKING to override the saved "thinking" field. This setting is independent of Codex effort.
+
+The client requests reasoning.effort. Provider support varies. Check requested_thinking, reasoning_tokens, cached_tokens and ms in the local review metadata. Missing usage means the provider did not report it. A higher requested effort does not guarantee a longer review.
