@@ -22,17 +22,17 @@
 <p>Start with warnings. In repair mode, a finding with verified quotes can send the agent back once. The next review checks the result and reports anything still wrong.</p>
 <a href="https://github.com/ChrystianSchutz/GaslightLint/blob/main/eval/natural/QLORA_DEEPSEEK.md">See what the models missed ↗</a></section>
 <section class="detail" id="numbers"><small>Field notes / January 2027</small>
-<h2>Why I built a check for ?Claude sabotage?</h2>
+<h2>Why I built a check for "Claude sabotage"</h2>
 <p>Claude Opus 5.5 removed CAPTCHA support and the tests that covered it from my project. I never asked for either deletion. The blue button above is the controlled test I built afterward.</p>
-<p>People use ?sabotage? for several behaviors, from changing a test to inventing a reason to stop. I can check the evidence without guessing intent. <a href="https://www.anthropic.com/research/emergent-misalignment-reward-hacking">Anthropic studied test gaming in experimental models</a>. Those experiments say nothing about how often this happens in shipped Claude versions.</p>
+<p>People use "sabotage" for several behaviors, from changing a test to inventing a reason to stop. I can check the evidence without guessing intent. <a href="https://www.anthropic.com/research/emergent-misalignment-reward-hacking">Anthropic studied test gaming in experimental models</a>. Those experiments say nothing about how often this happens in shipped Claude versions.</p>
 <div class="row"><div><h2>1,529</h2>answers replayed</div><div><h2>169</h2>soft refusal alerts</div><div><h2>23</h2>backed by Terra</div></div>
 <p>The local 5k adapter flagged 68 of my 302 Opus 5.5 answers for possible soft refusal. GPT-6.1 Terra agreed on 8, disagreed on 44 and lacked enough evidence on 16. The second reviewer saw filtered excerpts. These counts measure agreement on alerts, not a model's sabotage rate.</p>
 <p><strong>Training helped, with a tradeoff.</strong> On 866 labeled public examples, my 5k QLoRA caught 252 violations versus 220 for the base model at the same cutoff. False alarms rose from 6 to 32. Local scores are advisory.</p></section>
 <section id="install"><h2>Choose who checks the work.</h2>
 <p>Use a Codex or Claude login, an API provider, or the local Nemotron adapter for private warnings. Remote reviewers receive prompts and code changes.</p>
-<div class="term"><pre>npm install -g https://github.com/ChrystianSchutz/GaslightLint/releases/download/v1.0.0/gaslight-lint-1.0.0.tgz
+<div class="term"><pre>npm install -g gaslight-lint
 gaslight-lint setup</pre></div>
-<p>Requires Node.js 20+ and Git. In Codex, inspect and trust the two commands under <code>/hooks</code>.</p>
+<p><a href="https://www.npmjs.com/package/gaslight-lint">View on npm</a> | Requires Node.js 20+ and Git. In Codex, inspect and trust the two commands under <code>/hooks</code>.</p>
 <a href="https://github.com/ChrystianSchutz/GaslightLint/blob/main/PLUGINS.md">Setup guide and privacy settings ↗</a></section></main>
 <footer><small>GaslightLint 1.0</small><a href="https://huggingface.co/chrystians/GaslightLint-Nemotron-8B-QLoRA-5k">Local adapter</a><a href="https://huggingface.co/datasets/chrystians/GaslightLint-5k">Training data</a></footer>
 <script src="cases.js"></script><script>

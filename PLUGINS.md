@@ -1,9 +1,9 @@
 # Quick Start
 
-Install Node.js 20 or newer, Git and at least one supported coding client. Download the npm archive from the [README](README.md) and open a terminal in your downloads folder.
+Install Node.js 20 or newer, Git and at least one supported coding client. Install [gaslight-lint from npm](https://www.npmjs.com/package/gaslight-lint) and run the setup wizard.
 
 ```sh
-npm install -g ./gaslight-lint-1.0.0.tgz
+npm install -g gaslight-lint
 gaslight-lint setup
 ```
 
