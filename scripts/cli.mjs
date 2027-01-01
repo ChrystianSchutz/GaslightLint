@@ -12,7 +12,7 @@ import {review} from '../src/reviewer.mjs';
 import {scoreLocal} from '../src/qlora.mjs';
 
 const join=path.join, home=os.homedir(), config=userConfigPath();
-const base=join(home,'.config','gaslight-lint'), version='0.3.0';
+const base=join(home,'.config','gaslight-lint'), version='1.0.0';
 const bundle=join(base,'packages',version);
 const clients=['codex','claude','opencode'], id='gaslight-lint@gaslight-local';
 const openDir=join(process.env.OPENCODE_CONFIG_DIR || join(process.env.XDG_CONFIG_HOME || join(home,'.config'),'opencode'),'plugins','gaslight-lint');

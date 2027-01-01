@@ -1,6 +1,6 @@
 {
   "name": "gaslight-lint",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "bin": {
     "gaslight-lint": "scripts/cli.mjs"
   },
@@ -20,7 +20,6 @@
   ],
   "description": "Independent pre-finish review for coding agents (Claude Code, Codex CLI, OpenCode): soft refusals and silent requirement changes, with one repair attempt.",
   "type": "module",
-  "private": true,
   "engines": {
     "node": ">=20"
   },
@@ -28,5 +27,9 @@
     "test": "node --test tests/cli.test.mjs tests/adapters.test.mjs tests/eval-tools.test.mjs tests/plugins.test.mjs",
     "plugins:build": "node scripts/build-plugins.mjs",
     "plugins:test": "node --test tests/plugins.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChrystianSchutz/GaslightLint.git"
   }
 }
