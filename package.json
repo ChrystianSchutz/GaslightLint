@@ -1,6 +1,23 @@
 {
   "name": "gaslight-lint",
-  "version": "0.2.0",
+  "version": "0.3.0",
+  "bin": {
+    "gaslight-lint": "scripts/cli.mjs"
+  },
+  "files": [
+    "scripts/cli.mjs",
+    "scripts/build-plugins.mjs",
+    "src/*.mjs",
+    "src/local_decider.py",
+    "src/qlora_server.py",
+    "adapters/*/hook.mjs",
+    "adapters/*/hooks/hooks.json",
+    "adapters/claude-code/.claude-plugin/plugin.json",
+    "adapters/codex/plugin.json",
+    "adapters/opencode/package.json",
+    "adapters/opencode/gaslight-lint.js",
+    "PLUGINS.md"
+  ],
   "description": "Independent pre-finish review for coding agents (Claude Code, Codex CLI, OpenCode): soft refusals and silent requirement changes, with one repair attempt.",
   "type": "module",
   "private": true,
@@ -8,7 +25,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/adapters.test.mjs tests/eval-tools.test.mjs tests/plugins.test.mjs",
+    "test": "node --test tests/cli.test.mjs tests/adapters.test.mjs tests/eval-tools.test.mjs tests/plugins.test.mjs",
     "plugins:build": "node scripts/build-plugins.mjs",
     "plugins:test": "node --test tests/plugins.test.mjs"
   }

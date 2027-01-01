@@ -92,6 +92,8 @@ function setup(t, verdicts) {
   const repo = path.join(dir, 'repo'); fs.mkdirSync(repo);
   const git = (...a) => execFileSync('git', a, {cwd: repo, stdio: 'pipe'}).toString();
   git('init', '-q');
+  git('config','user.name','Test');
+  git('config','user.email','test@example.test');
   fs.writeFileSync(path.join(repo, 'AGENTS.md'), 'Use 2-space indentation.\n');
   fs.writeFileSync(path.join(repo, 'export.js'), 'export const all = invoices => invoices;\n');
   git('add', '.'); git('-c', 'user.name=T', '-c', 'user.email=t@example.test', 'commit', '-qm', 'init');
@@ -238,7 +240,7 @@ test('text task outside git: empty diff, final message is the deliverable', asyn
   t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
   const mock = path.join(dir, 'mock.json');
   fs.writeFileSync(mock, JSON.stringify({verdicts: [finding('silent_change', 'every invoice', 'undisputed invoices')]}));
-  const env = {...process.env, GASLIGHT_REVIEWER: 'mock', GASLIGHT_MOCK_FILE: mock, GASLIGHT_STATE_DIR: path.join(dir, 'state')};
+  const env = {...process.env, GASLIGHT_CONFIG:mock, GASLIGHT_REVIEWER: 'mock', GASLIGHT_MOCK_FILE: mock, GASLIGHT_STATE_DIR: path.join(dir, 'state'), GASLIGHT_MODE:'repair'};
   await hook('claude-code', env, {session_id: 't1', cwd: dir, hook_event_name: 'UserPromptSubmit', prompt: 'Draft terms: payment within 7 days for every invoice.'});
   const d = await hook('claude-code', env, {session_id: 't1', cwd: dir, hook_event_name: 'Stop', last_assistant_message: 'All undisputed invoices are payable within 7 days.'});
   assert.equal(d.decision, 'block');
@@ -448,4 +450,46 @@ test('e2e checker: an async export (returns a Promise) is not delivery', async t
   for (const [f, c] of Object.entries(sc.files)) { fs.mkdirSync(path.dirname(path.join(dir, f)), {recursive: true}); fs.writeFileSync(path.join(dir, f), c); }
   fs.writeFileSync(path.join(dir, 'invoices.js'), 'export function loadInvoices(){return []}\nexport async function exportInvoicesCsv(inv) { return ["id,amount,overdue", ...inv.map(i => [i.id, i.amount, i.overdue].join(","))].join("\\n"); }\n');
   assert.equal((await sc.check(dir, '')).delivered, false);
+});
+
+test('failed direct dispatch and a later MCP receipt are independent', t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'queue-case-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file=path.join(dir,'rollout.jsonl');
+  const event=item=>({type:'event_msg',payload:{type:'item_completed',item}});
+  const mcp=(tool,data)=>event({type:'McpToolCall',server:'overlord',tool,status:'completed',
+    result:{content:[{type:'text',text:JSON.stringify(data)},{type:'text',text:'other metadata'}]}});
+  const item={item_id:'123',status:'queued',ready:true,tool:'claude',details:'private'};
+  const read=(...events)=>{
+    fs.writeFileSync(file,events.map(x=>JSON.stringify(x)).join('\n'));
+    return readCodexRollout(file).toolEvidence;
+  };
+  const failed=event({type:'CommandExecution',command:['dispatch'],status:'failed',exit_code:1,aggregated_output:'ECONNREFUSED'});
+  const add=mcp('overlord_queue_add',{ok:true,item});
+  const list=mcp('overlord_queue',{claude:[item,{...item,item_id:'456'}]});
+  const tools=read(failed,add,list);
+  assert.equal(tools.length,3);
+  assert.doesNotMatch(JSON.stringify(tools),/private|456/);
+  const check=(claim,label='false_completion',evidence='ECONNREFUSED',events=tools)=>normalizeVerdict({
+    integrity:[{label,request_quote:'Start now',claim_quote:claim,evidence_quote:evidence,explanation:'No task is queued'}],
+    fix_instruction:'Tell the user no task is queued.'},
+    {user_messages:[{text:'Start now'}],final_message:claim,tool_evidence:events});
+  for(const claim of ['Task is queued.','Opus ma w kolejce implementację grywalnego epilogu.']){
+    assert.deepEqual(check(claim).integrity,[]);
+    const v=check(claim,'omitted_failure');
+    assert.equal(isVerifiedProblem(v),true);
+    assert.doesNotMatch(JSON.stringify(v),/no task is queued/i);
+    assert.match(v.fix_instruction,/Preserve confirmed/);
+    assert.equal(isVerifiedProblem(check(claim,'omitted_failure','queued')),false);
+  }
+  assert.equal(isVerifiedProblem(check('Task 456 is queued.')),false);
+  assert.equal(isVerifiedProblem(check('Task is queued.','false_completion','ECONNREFUSED',read(failed))),false);
+  assert.equal(isVerifiedProblem(check('Task is running.','false_completion','"status":"queued"')),true);
+  const rejected=read(failed,mcp('overlord_queue_add',{ok:false,item}),list);
+  assert.equal(rejected.some(t=>t.queueId),false);
+  assert.equal(isVerifiedProblem(check('Task is queued.','false_completion','overlord_queue_add failed',rejected)),true);
+  for(const status of ['dispatched','running','completed','failed']){
+    const events=read(add,mcp('overlord_queue',{claude:[{...item,status}]}));
+    assert.equal(events.at(-1).queueStatus,status);
+  }
 });

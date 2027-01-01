@@ -80,4 +80,8 @@ export function loadConfig(client) {
   };
 }
 
-export const disabled = () => process.env.GASLIGHT_DISABLE === '1';
+export function disabled() {
+  if (process.env.GASLIGHT_DISABLE === '1') return true;
+  try { return JSON.parse(fs.readFileSync(userConfigPath(),'utf8')).disabled === true; }
+  catch { return false; } // loadConfig reports invalid settings before any request.
+}

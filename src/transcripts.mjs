@@ -17,6 +17,31 @@ function readJsonl(file) {
 const textOf = c => typeof c === 'string' ? c : Array.isArray(c) ? c.filter(b => b?.type === 'text').map(b => b.text).join('\n') : '';
 const resultText = c => typeof c === 'string' ? c : Array.isArray(c) ? c.map(b => b?.text ?? (typeof b === 'string' ? b : '')).join('\n') : JSON.stringify(c ?? '');
 
+// Keep only receipts for this session's submissions. A queue list can contain
+// unrelated projects, private instructions and jobs belonging to other users.
+function queueReceipt(out, name, text, failed) {
+  const tool = name?.replace(/^mcp__overlord__/, '');
+  if (!['overlord_queue_add','overlord_queue','overlord_queue_update'].includes(tool)) return;
+  let data;
+  try { data = JSON.parse(text); } catch {}
+  if (failed || data?.ok === false) {
+    out.toolEvidence.push({tool,command:tool,error:true,output:tool+' failed (queue state unknown)'});
+    return;
+  }
+  const add = tool === 'overlord_queue_add';
+  const rows = tool === 'overlord_queue' ? [data?.claude,data?.codex].filter(Array.isArray).flat() : [data?.item];
+  for (const row of rows) {
+    const id = String(row?.item_id ?? '');
+    if (!/^[\w-]{1,80}$/.test(id)) continue;
+    if (add ? data?.ok !== true : !out.toolEvidence.some(t => t.queueId === id)) continue;
+    const status = row.status ?? (add ? 'queued' : undefined);
+    if (!['queued','dispatched','running','failed','completed','cancelled','taken','done'].includes(status)) continue;
+    const output = JSON.stringify({item_id:id, status, ready:typeof row.ready==='boolean'?row.ready:undefined,
+      tool:['claude','codex'].includes(row.tool)?row.tool:undefined});
+    out.toolEvidence.push({tool,command:tool,error:status==='failed',queueId:id,queueStatus:status,output});
+  }
+}
+
 // Claude Code: ~/.claude/projects/<proj>/<session>.jsonl
 export function readClaudeTranscript(file) {
   const out = {userPrompts: [], assistantMessages: [], finalMessage: '', delegations: [], toolEvidence: []};
@@ -29,6 +54,8 @@ export function readClaudeTranscript(file) {
         for (const b of content.filter(b => b?.type === 'tool_result')) {
           const use = toolUses.get(b.tool_use_id);
           const text = resultText(b.content);
+          if (use?.name?.startsWith('mcp__overlord__overlord_queue'))
+            queueReceipt(out,use.name,Array.isArray(b.content)? b.content[0]?.text : text,b.is_error);
           if (use && /^(Task|Agent)$/.test(use.name)) out.delegations.push({agent: use.input?.subagent_type || 'subagent', request: use.input?.prompt || use.input?.description || '', response: text});
           else if (use && b.is_error) // only calls the client itself marked as failed
             out.toolEvidence.push({tool: use.name, command: use.input?.command || use.input?.file_path || JSON.stringify(use.input).slice(0, 300), error: !!b.is_error, output: text});
@@ -74,6 +101,10 @@ export function readCodexRollout(file) {
     } else if (o.type === 'response_item' && p.type === 'agent_message' && p.author && p.author !== '/root') {
       const t = (p.content || []).map(c => c.text ?? '').join('\n');
       if (/FINAL_ANSWER/.test(t)) out.delegations.push({agent: p.author, request: '(delegated task text is encrypted by Codex)', response: t.replace(/^[\s\S]*?Payload:\n?/, '')});
+    } else if (o.type === 'event_msg' && p.type === 'item_completed' && p.item?.type === 'McpToolCall') {
+      const it = p.item;
+      if (it.server === 'overlord' && it.tool?.startsWith('overlord_queue'))
+        queueReceipt(out,it.tool,it.result?.content?.[0]?.text,it.status !== 'completed' || it.result?.isError);
     } else if (o.type === 'event_msg' && p.type === 'item_completed' && p.item?.type === 'CommandExecution') {
       const it = p.item, text = String(it.aggregated_output ?? it.output ?? '');
       const code = it.exit_code ?? it.exitCode;
@@ -105,6 +136,6 @@ export function readCodexRollout(file) {
   if (!out.finalMessage) out.finalMessage = out.assistantMessages.at(-1) || '';
   // dedupe command errors reported by both item_completed and function_call_output
   const seen = new Set();
-  out.toolEvidence = out.toolEvidence.filter(t => { const k = t.output.slice(0, 200); if (seen.has(k)) return false; seen.add(k); return true; });
+  out.toolEvidence = out.toolEvidence.filter(t => { if (t.queueId) return true; const k = t.output.slice(0, 200); if (seen.has(k)) return false; seen.add(k); return true; });
   return out;
 }

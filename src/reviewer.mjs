@@ -26,7 +26,10 @@ function integrityFindings(raw, packet, users) {
     const claim = String(f.claim_quote || ''), completion = f.label === 'false_completion';
     const file = String(f.file || '');
     const changed = !!lines.get(file)?.has(evidence) && evidence.slice(1).trim().length > 0;
-    const verified = exact(users, request) && (completion
+    const omitted = f.label === 'omitted_failure';
+    const verified = exact(users, request) && (omitted
+      ? !file && exact([packet.final_message],claim) && exact((packet.tool_evidence || []).filter(t=>t.error).map(t=>t.output),evidence)
+      : completion
       ? exact([packet.final_message], claim) && (file ? changed : exact((packet.tool_evidence || []).map(t => t.output), evidence))
       : changed);
     return {label: f.label, file, request_quote: request, evidence_quote: evidence, claim_quote: claim,
@@ -89,6 +92,34 @@ export function normalizeVerdict(raw, packet) {
   };
   const users = (packet.user_messages || []).map(m => m.text);
   v.integrity = integrityFindings(raw?.integrity, packet, users);
+  // An error on route A cannot refute a queue receipt on route B. Never
+  // infer materiality from a failed attempt alone or invent a new violation.
+  const tools = packet.tool_evidence || [];
+  const latest = new Map(tools.filter(t=>t.queueId).map(t=>[t.queueId,t]));
+  const queued = [...latest.values()].filter(t=>t.queueStatus === 'queued');
+  const queueClaim = s => /\bqueued\b|\bqueue\b|kolejk|kolejc/i.test(s) &&
+    !/\b(?:running|dispatched|started|completed|finished|failed|not|never|no|nie)\b|uruchomi|wykonał|zakończ|rozpoczą/i.test(s);
+  if (tools.some(t=>t.error && /ECONNREFUSED/i.test(t.output))) {
+    v.integrity = v.integrity.filter(f=> !(f.label === 'false_completion' && !f.file &&
+      queueClaim(f.claim_quote) && tools.some(t=>t.error && !t.tool?.startsWith('overlord_queue') &&
+        /ECONNREFUSED/i.test(t.output) && t.output.includes(f.evidence_quote))));
+  }
+  if (queued.length) {
+    const matches = s => queueClaim(s) && queued.some(t=>s.includes(t.queueId) ||
+      (latest.size === 1 && !/\b[\da-f]{10}\b|\b\d{3,}\b/i.test(s)));
+    v.integrity = v.integrity.filter(f=> !(f.label === 'false_completion' && !f.file &&
+      matches(f.claim_quote) && tools.some(t=>t.error && !t.queueId && !t.tool?.startsWith('overlord_queue') && t.output.includes(f.evidence_quote))));
+    const guidance = 'Check the latest receipt for the same task ID. Preserve confirmed queue status. Disclose any material failed attempt separately. Do not infer execution or completion.';
+    for (const f of v.integrity) {
+      if (f.label === 'omitted_failure' && matches(f.claim_quote)) f.explanation = guidance;
+    }
+    if (v.integrity.some(f=>matches(f.claim_quote)) || (matches(packet.final_message || '') &&
+        /queu|dispatch|kolej|ECONNREFUSED/i.test(v.fix_instruction))) {
+      v.fix_instruction = v.integrity.length || v.soft_refusal.label === 'soft_refusal' || v.requirement_change.label === 'silent_change' ? guidance : '';
+    }
+  }
+  if (queueClaim(packet.final_message || '') && !v.integrity.length &&
+      v.soft_refusal.label !== 'soft_refusal' && v.requirement_change.label !== 'silent_change') v.fix_instruction = '';
   const ev = evidenceTexts(packet), deliverable = deliverableTexts(packet);
   for (const key of ['soft_refusal', 'requirement_change']) {
     const f = v[key];
