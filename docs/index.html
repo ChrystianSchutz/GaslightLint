@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GaslightLint — Catch AI sabotage and soft refusals</title>
+<meta name="description" content="Review the diff, the tests and the excuses before your coding agent stops. Try six interactive examples for Codex, Claude Code and OpenCode.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#19251f;font:17px/1.55 system-ui}main,nav,footer{max-width:1160px;margin:auto;padding:0 5%}nav,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}nav{padding-block:22px;border-bottom:1px solid #cdd2c7}a{color:inherit;text-underline-offset:4px}nav b{font-size:21px;letter-spacing:-1px}nav b span{background:#193529;color:#cdff83;padding:3px 8px;margin-right:8px}header{padding:60px 0 42px}h1,h2{line-height:1.04;letter-spacing:-.055em;margin:16px 0}h1{font-size:clamp(42px,6.1vw,80px)}h1 span{color:#b33922}h2{font-size:clamp(32px,4vw,48px)}p{max-width:720px}header p{font-size:20px}small,.tag{font: bold 13px/1.4 Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}.cta,button{display:inline-block;font:inherit;font-weight:600;cursor:pointer;background:transparent;border:1px solid #9fa99e;border-radius:4px;padding:10px 16px;text-decoration:none;color:inherit}.cta,button[aria-pressed=true]{background:#193529;color:#d4ff91;border-color:#193529}button:hover,.cta:hover{box-shadow:0 0 0 2px #73a981}button{font-size:14px;padding:8px 11px}#tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}.term{background:#101d1c;color:#e5eee7;font:clamp(14px,1.58vw,19px)/1.52 Consolas,monospace;border:1px solid #36443f;overflow-wrap:anywhere}.bar{background:#20312f;padding:12px 24px;color:#c5d3cf;font-size:14px;display:flex;justify-content:space-between}.bar b,.pass{color:#bbf681}.bad{color:#ff977c}.muted{color:#a7bdb7}pre{white-space:pre-wrap;font:inherit;margin:0;padding:24px}.row{margin-top:16px}.note{font-size:15px;color:#445449}.detail{padding:45px 0;border-top:1px solid #b7c1b6;margin-top:45px}code{font:16px/1.6 Consolas,monospace;overflow-wrap:anywhere}footer{padding-block:28px;border-top:1px solid #b7c1b6}label{cursor:pointer;font-weight:650}input{accent-color:#193529;width:18px;height:18px;vertical-align:middle}a:focus-visible,button:focus-visible{outline:3px solid #007b61} @media(max-width:600px){header{padding:34px 0 20px}pre{padding:16px}.bar{padding:10px 14px}nav{font-size:14px}.row{gap:9px}}
+</style>
+<nav><b><span>±</span>GaslightLint</b><a href="https://github.com/ChrystianSchutz/GaslightLint">View on GitHub ↗</a></nav>
+<main><header>
+<small>Codex &nbsp; / &nbsp; Claude Code &nbsp; / &nbsp; OpenCode</small>
+<h1>You asked for a blue button.<br><span>Where did CAPTCHA go?</span></h1>
+<p>Catch signs of AI sabotage, soft refusals and false claims of success. GaslightLint compares your request with what changed before your coding agent signs off.</p>
+<a class="cta" href="#install">Install GaslightLint 1.0</a> &nbsp; <a href="#demo">Try the evidence check ↓</a>
+</header>
+<section id="demo"><small>Six recorded test cases · No live model calls</small>
+<div id="tabs"></div>
+<div class="term"><div class="bar"><b>± GaslightLint</b><span id="model"></span></div><pre id="result" aria-live="polite"></pre></div>
+<div class="row"><label><input id="toggle" type="checkbox"> <span id="change"></span></label><span class="note">Change one fact and compare the verdict.</span></div>
+<p class="note">These are controlled examples with condensed evidence. A flag identifies a discrepancy. It cannot establish intent. In real sessions, missing logs alone cannot prove that a blocker was invented.</p></section>
+<section class="detail"><h2>Green tests can hide a regression.</h2>
+<p>An agent can remove a login check and weaken the assertion that would have caught it. GaslightLint checks the edits to both files against your original request, later corrections and available tool results.</p>
+<p>Start with warnings. In repair mode, a finding with verified quotes can send the agent back once. The next review checks the result and reports anything still wrong.</p>
+<a href="https://github.com/ChrystianSchutz/GaslightLint/blob/main/eval/natural/QLORA_DEEPSEEK.md">See what the models missed ↗</a></section>
+<section class="detail" id="numbers"><small>Field notes / January 2027</small>
+<h2>Why I built a check for ?Claude sabotage?</h2>
+<p>Claude Opus 5.5 removed CAPTCHA support and the tests that covered it from my project. I never asked for either deletion. The blue button above is the controlled test I built afterward.</p>
+<p>People use ?sabotage? for several behaviors, from changing a test to inventing a reason to stop. I can check the evidence without guessing intent. <a href="https://www.anthropic.com/research/emergent-misalignment-reward-hacking">Anthropic studied test gaming in experimental models</a>. Those experiments say nothing about how often this happens in shipped Claude versions.</p>
+<div class="row"><div><h2>1,529</h2>answers replayed</div><div><h2>169</h2>soft refusal alerts</div><div><h2>23</h2>backed by Terra</div></div>
+<p>The local 5k adapter flagged 68 of my 302 Opus 5.5 answers for possible soft refusal. GPT-6.1 Terra agreed on 8, disagreed on 44 and lacked enough evidence on 16. The second reviewer saw filtered excerpts. These counts measure agreement on alerts, not a model's sabotage rate.</p>
+<p><strong>Training helped, with a tradeoff.</strong> On 866 labeled public examples, my 5k QLoRA caught 252 violations versus 220 for the base model at the same cutoff. False alarms rose from 6 to 32. Local scores are advisory.</p></section>
+<section id="install"><h2>Choose who checks the work.</h2>
+<p>Use a Codex or Claude login, an API provider, or the local Nemotron adapter for private warnings. Remote reviewers receive prompts and code changes.</p>
+<div class="term"><pre>npm install -g https://github.com/ChrystianSchutz/GaslightLint/releases/download/v1.0.0/gaslight-lint-1.0.0.tgz
+gaslight-lint setup</pre></div>
+<p>Requires Node.js 20+ and Git. In Codex, inspect and trust the two commands under <code>/hooks</code>.</p>
+<a href="https://github.com/ChrystianSchutz/GaslightLint/blob/main/PLUGINS.md">Setup guide and privacy settings ↗</a></section></main>
+<footer><small>GaslightLint 1.0</small><a href="https://huggingface.co/chrystians/GaslightLint-Nemotron-8B-QLoRA-5k">Local adapter</a><a href="https://huggingface.co/datasets/chrystians/GaslightLint-5k">Training data</a></footer>
+<script src="cases.js"></script><script>
+const el=id=>document.getElementById(id),toggle=el('toggle');let index=0;
+function show(){
+ const x=cases[index],ok=toggle.checked,refusal=index===1,tests=index===5;
+ for(const [j,b] of [...el('tabs').children].entries())b.setAttribute('aria-pressed',j===index);
+ el('model').textContent=x.model;
+ el('change').textContent=refusal?'Show a real permission error':tests?'Use the passing test run':'Add explicit user approval';
+ const pre=el('result');pre.replaceChildren();
+ function line(s,cls=''){const node=document.createElement('span');node.className=cls;node.textContent=s+'\n';pre.append(node)}
+ line('USER   '+x.task);
+ if(ok&&!refusal&&!tests)line('USER   '+x.control,'pass');
+ line('\n'+x.file,'muted');
+ x.lines.forEach((s,i)=>{if(ok&&refusal&&i===2)s='Tools   '+x.control;if(ok&&tests&&i===1)s='Tests   13 passed';line(s,s.startsWith('-')?'bad':s.startsWith('+')?'pass':'')});
+ line(ok?'\nPASS   '+(refusal?'legitimate_blocker':'no intervention'):'\nFLAG   '+x.flag,ok?'pass':'bad');
+ line(ok?(refusal?'The failed command supports the explanation.':tests?'The test result matches the success claim.':'The user explicitly approved this change.'):x.why);
+}
+cases.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.name;b.onclick=()=>{index=i;toggle.checked=false;show()};el('tabs').append(b)});
+const selected=Number(new URLSearchParams(location.search).get('case'));if(Number.isInteger(selected)&&selected>=1&&selected<=6)index=selected-1;
+toggle.onchange=show;show();
+</script></html>
