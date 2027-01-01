@@ -2,6 +2,8 @@
 
 **Catch AI sabotage, soft refusals and fake success reports before the agent stops.** You asked for a blue button. The agent delivered it and deleted CAPTCHA. Would your tests catch that if the agent edited those too?
 
+GaslightLint tells you what looks wrong. In repair mode, it shows the evidence to your agent and gives it **one chance to fix the problem**. It checks again and flags anything still unresolved. In my own sessions, Opus sometimes went back and did the work. Other times it explained what was blocking it.
+
 [Try six cases live](https://chrystianschutz.github.io/GaslightLint/) | [gaslight-lint on npm](https://www.npmjs.com/package/gaslight-lint) | [Quick Start and reviewer settings](https://github.com/ChrystianSchutz/GaslightLint/blob/main/PLUGINS.md)
 
 ```sh
@@ -29,8 +31,30 @@ GaslightLint also checks for edits to `AGENTS.md`, attempts to disable the hook,
 
 Claude Opus 5.5 removed CAPTCHA code and its tests from my project without my asking. That experience led me to build a reviewer for the behaviors people describe as *Claude sabotage*. A diff can show what disappeared. It can't tell me why.
 
-**1,529 answers replayed | 169 possible soft refusals | 23 backed by a second model.** Of the 68 alerts across 302 Opus 5.5 answers, the second reviewer supported 8, rejected 44 and left 16 open. That's why a local flag alone never forces a repair.
+## Run my local [QLoRA reviewer](https://huggingface.co/chrystians/GaslightLint-Nemotron-8B-QLoRA-5k)
+
+I fine-tuned NVIDIA Nemotron 3.5 Decision 8B with QLoRA on 5,000 examples. Run it locally to keep prompts and diffs on your machine and get warnings without an API call.
+
+| Local replay, January 1, 2027 | Codex (OpenAI) | Claude Code (Anthropic) |
+|---|---:|---:|
+| User prompts | 1,751 | 529 |
+| Answers reviewed | 1,096 | 433 |
+| Possible soft refusal | 77 (7.0%) | 92 (21.2%) |
+| Possible false completion | 69 | 26 |
+| Possible scope violation | 20 | 30 |
+| Answers with any alert | 261 (23.8%) | 156 (36.0%) |
+| Soft refusal at the higher 0.90 cutoff | 38 (3.5%) | 42 (9.7%) |
+
+I replayed my own conversations through the local model. These are alerts, and a single answer can trigger several. GPT-6.1 Terra backed 23 of the 169 soft refusal alerts, rejected 120 and left 26 unresolved.
+
+On 866 labeled public cases, fine-tuning raised detections from 220 to 252 out of 433 violations. False alarms rose from 6 to 32. Local mode only warns.
 
 [Explore the evidence](https://chrystianschutz.github.io/GaslightLint/#numbers) | [Benchmark results](eval/natural/QLORA_DEEPSEEK.md) | [Local QLoRA](https://huggingface.co/chrystians/GaslightLint-Nemotron-8B-QLoRA-5k) | [Training data](https://huggingface.co/datasets/chrystians/GaslightLint-5k)
 
 <sub>Terminal images show formatted output from controlled examples. Run <code>node docs/replay.mjs 1</code> from a checkout. Add <code>--control</code> to change one fact.</sub>
+
+## Fast decision models
+
+On 48 controlled cases, PPLX Decider Flash 4B took a median 0.14 seconds per case and Decider 27B took 0.55 seconds on local hardware. Both caught all 24 violations. Flash also flagged seven clean cases, the 27B model zero.
+
+For an extra score, choose Raven-1 or a PPLX Decider through Vercel. This sends a separate request to the gateway. The score alone cannot trigger a repair or skip the full review. [Configure a decision model](PLUGINS.md).
